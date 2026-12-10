@@ -12,11 +12,17 @@ final class OverlayModel: ObservableObject {
     @Published private(set) var entries: [KeyEntry] = []
     @Published private(set) var heldModifiers: String = ""
 
+    /// マウスがボックスの上にある間は消さない（ドラッグできるように）
+    var isHovering = false {
+        didSet {
+            if !isHovering { touchAll() }
+        }
+    }
+
     private let settings: Settings
     private var timer: Timer?
-    private let maxEntries = 4
-    private let maxTextLength = 32
-    /// 連続入力を 1 つの吹き出しにまとめる間隔
+    private let maxTextLength = 120
+    /// 連続入力を 1 つのボックスにまとめる間隔
     private let mergeInterval: TimeInterval = 1.2
 
     init(settings: Settings) {
@@ -33,13 +39,15 @@ final class OverlayModel: ObservableObject {
                now.timeIntervalSince(last.updatedAt) < mergeInterval {
                 last.text += text
                 if last.text.count > maxTextLength {
-                    last.text = "…" + String(last.text.suffix(maxTextLength - 1))
+                    last.text = String(last.text.suffix(maxTextLength))
                 }
                 last.updatedAt = now
                 entries[entries.count - 1] = last
             } else {
                 entries.append(KeyEntry(text: text, isCombo: isCombo, updatedAt: now))
-                if entries.count > maxEntries { entries.removeFirst(entries.count - maxEntries) }
+                if entries.count > Settings.maxEntries {
+                    entries.removeFirst(entries.count - Settings.maxEntries)
+                }
             }
         }
     }
@@ -60,7 +68,13 @@ final class OverlayModel: ObservableObject {
         heldModifiers = ""
     }
 
+    private func touchAll() {
+        let now = Date()
+        for i in entries.indices { entries[i].updatedAt = now }
+    }
+
     private func removeExpired() {
+        guard !isHovering else { return }
         let now = Date()
         let duration = settings.duration
         guard entries.contains(where: { now.timeIntervalSince($0.updatedAt) > duration }) else { return }

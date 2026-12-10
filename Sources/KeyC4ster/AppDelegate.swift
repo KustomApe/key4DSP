@@ -7,21 +7,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var model = OverlayModel(settings: settings)
     private let monitor = KeyMonitor()
     private var window: OverlayWindow!
+    private var settingsWindow: NSWindow?
     private var statusItem: NSStatusItem!
     private var retryTimer: Timer?
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        window = OverlayWindow(rootView: OverlayView(model: model, settings: settings))
-        window.reposition(for: settings.position)
+        let view = OverlayView(model: model, settings: settings) { [weak self] rects in
+            self?.window?.bubbleRects = rects
+        }
+        window = OverlayWindow(rootView: view)
+        window.onHoverChange = { [weak self] hovering in self?.model.isHovering = hovering }
+        window.onDragEnd = { [weak self] origin in self?.settings.origin = origin }
+        placeInitially()
         window.orderFrontRegardless()
+
+        // 見た目の設定が変わったらウインドウサイズを合わせる
+        settings.objectWillChange
+            .sink { [weak self] in DispatchQueue.main.async { self?.applySettings() } }
+            .store(in: &cancellables)
 
         setupStatusItem()
         setupMonitor()
+    }
 
-        settings.$position
-            .sink { [weak self] pos in self?.window.reposition(for: pos) }
-            .store(in: &cancellables)
+    private func placeInitially() {
+        let size = settings.windowSize
+        if let origin = settings.origin,
+           NSScreen.screens.contains(where: { $0.visibleFrame.intersects(NSRect(origin: origin, size: size)) }) {
+            window.setFrame(NSRect(origin: origin, size: size), display: true)
+        } else {
+            window.place(at: .bottomCenter, size: size)
+        }
+    }
+
+    private func applySettings() {
+        window.resize(to: settings.windowSize)
+        window.editMode = settings.editMode
     }
 
     // MARK: - キー監視
@@ -53,7 +75,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func handleKeyDown(keyCode: Int64, flags: CGEventFlags, event: CGEvent, isRepeat: Bool) {
         guard !settings.paused else { return }
-        window.reposition(for: settings.position)
 
         if isRepeat {
             model.touchLast()
@@ -89,23 +110,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
 
-        let pause = item(settings.paused ? "表示を再開" : "一時停止", #selector(togglePause), key: "p")
-        menu.addItem(pause)
-        menu.addItem(.separator())
-
-        menu.addItem(submenu("表示位置", OverlayPosition.allCases.map { pos in
-            item(pos.title, #selector(setPosition(_:)), represented: pos.rawValue, checked: settings.position == pos)
-        }))
-        menu.addItem(submenu("文字サイズ", Settings.fontSizes.map { name, size in
-            item(name, #selector(setFontSize(_:)), represented: size, checked: settings.fontSize == size)
-        }))
-        menu.addItem(submenu("表示時間", Settings.durations.map { d in
-            item("\(Int(d)) 秒", #selector(setDuration(_:)), represented: d, checked: settings.duration == d)
+        menu.addItem(item(settings.paused ? "表示を再開" : "一時停止", #selector(togglePause), key: "p"))
+        menu.addItem(item("位置を調整（ドラッグで移動）", #selector(toggleEditMode), key: "m", checked: settings.editMode))
+        menu.addItem(submenu("位置をリセット", OverlayPosition.allCases.map { pos in
+            item(pos.title, #selector(resetPosition(_:)), represented: pos.rawValue)
         }))
         menu.addItem(submenu("表示するキー", DisplayMode.allCases.map { mode in
             item(mode.title, #selector(setDisplayMode(_:)), represented: mode.rawValue, checked: settings.displayMode == mode)
         }))
-        menu.addItem(item("押している修飾キーを表示", #selector(toggleHeldModifiers), checked: settings.showHeldModifiers))
+        menu.addItem(item("設定…", #selector(openSettings), key: ","))
 
         menu.addItem(.separator())
         let status = NSMenuItem(title: monitor.isRunning ? "● 監視中" : "○ 入力監視の許可待ち", action: nil, keyEquivalent: "")
@@ -138,22 +151,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settings.paused { window.orderOut(nil) } else { window.orderFrontRegardless() }
     }
 
-    @objc private func setPosition(_ sender: NSMenuItem) {
-        if let raw = sender.representedObject as? String, let pos = OverlayPosition(rawValue: raw) {
-            settings.position = pos
-            model.push("表示位置: \(pos.title)", isCombo: true)
-        }
+    @objc private func toggleEditMode() {
+        settings.editMode.toggle()
     }
 
-    @objc private func setFontSize(_ sender: NSMenuItem) {
-        if let size = sender.representedObject as? Double {
-            settings.fontSize = size
-            model.push("Aa ⌘K", isCombo: true)
-        }
-    }
-
-    @objc private func setDuration(_ sender: NSMenuItem) {
-        if let d = sender.representedObject as? Double { settings.duration = d }
+    @objc private func resetPosition(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String, let pos = OverlayPosition(rawValue: raw) else { return }
+        window.place(at: pos, size: settings.windowSize)
+        settings.origin = window.frame.origin
+        model.push("表示位置: \(pos.title)", isCombo: true)
     }
 
     @objc private func setDisplayMode(_ sender: NSMenuItem) {
@@ -162,7 +168,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
-    @objc private func toggleHeldModifiers() { settings.showHeldModifiers.toggle() }
+    @objc private func openSettings() {
+        if settingsWindow == nil {
+            let view = SettingsView(settings: settings) { [weak self] in
+                self?.model.push("⌘⇧K", isCombo: true)
+                self?.model.push("Hello, KeyC4ster ↩", isCombo: false)
+            }
+            let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+            w.title = "KeyC4ster 設定"
+            w.styleMask = [.titled, .closable, .miniaturizable]
+            w.isReleasedWhenClosed = false
+            w.center()
+            settingsWindow = w
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
 
     @objc private func openPrivacySettings() {
         KeyMonitor.requestPermission()
