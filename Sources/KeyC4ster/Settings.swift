@@ -123,7 +123,10 @@ final class Settings: ObservableObject {
 
     // ボックス
     @Published var boxWidth: Double { didSet { defaults.set(boxWidth, forKey: "boxWidth") } }
-    /// 縦の余白（文字サイズに対する比率）
+    @Published var boxHeight: Double { didSet { defaults.set(boxHeight, forKey: "boxHeight") } }
+    /// ロック中はボックスを動かせず、クリックが下のウインドウへ通る
+    @Published var locked: Bool { didSet { defaults.set(locked, forKey: "locked") } }
+    /// 1 行の縦の余白（文字サイズに対する比率）
     @Published var heightScale: Double { didSet { defaults.set(heightScale, forKey: "heightScale") } }
     @Published var backgroundColor: RGBA { didSet { defaults.set(backgroundColor.array, forKey: "backgroundColor") } }
     @Published var backgroundOpacity: Double { didSet { defaults.set(backgroundOpacity, forKey: "backgroundOpacity") } }
@@ -139,7 +142,8 @@ final class Settings: ObservableObject {
 
     // 保存しない状態
     @Published var paused = false
-    @Published var editMode = false
+    /// ボックスの枠を常に表示する
+    @Published var showFrame = false
 
     private init() {
         let d = UserDefaults.standard
@@ -150,6 +154,8 @@ final class Settings: ObservableObject {
         textShadow = d.object(forKey: "textShadow") as? Bool ?? true
         textAlign = TextAlign(rawValue: d.string(forKey: "textAlign") ?? "") ?? .center
         boxWidth = d.object(forKey: "boxWidth") as? Double ?? 720
+        boxHeight = d.object(forKey: "boxHeight") as? Double ?? 300
+        locked = d.object(forKey: "locked") as? Bool ?? false
         heightScale = d.object(forKey: "heightScale") as? Double ?? 0.55
         backgroundColor = RGBA(array: d.array(forKey: "backgroundColor") as? [Double]) ?? RGBA(0, 0, 0)
         backgroundOpacity = d.object(forKey: "backgroundOpacity") as? Double ?? 0.35
@@ -169,6 +175,7 @@ final class Settings: ObservableObject {
         textShadow = true
         textAlign = .center
         boxWidth = 720
+        boxHeight = 300
         heightScale = 0.55
         backgroundColor = RGBA(0, 0, 0)
         backgroundOpacity = 0.35
@@ -186,17 +193,25 @@ final class Settings: ObservableObject {
 
     // MARK: - レイアウト
 
-    static let maxEntries = 4
+    static let maxEntries = 8
     static let rowSpacing: Double = 10
-    static let windowMargin: Double = 16
+    static let boxPadding: Double = 12
+    static let minBoxWidth: Double = 200
+    static let maxBoxWidth: Double = 2400
+    static let maxBoxHeight: Double = 1400
 
     var bubbleHeight: Double { fontSize * 1.3 + fontSize * heightScale * 2 }
+    var minBoxHeight: Double { bubbleHeight + Settings.boxPadding * 2 }
 
-    /// ボックス（最大件数＋押下中の修飾キー）が収まるウインドウサイズ
+    /// ボックスに収まる行数
+    var visibleRows: Int {
+        let usable = boxHeight - Settings.boxPadding * 2 + Settings.rowSpacing
+        return max(1, Int(usable / (bubbleHeight + Settings.rowSpacing)))
+    }
+
+    /// ウインドウ＝ボックスの大きさ
     var windowSize: CGSize {
-        let rows = Double(Settings.maxEntries + 1)
-        return CGSize(width: boxWidth + Settings.windowMargin * 2,
-                      height: rows * (bubbleHeight + Settings.rowSpacing) + Settings.windowMargin * 2)
+        CGSize(width: boxWidth, height: max(boxHeight, minBoxHeight))
     }
 
     // MARK: - ColorPicker 用

@@ -13,12 +13,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var cancellables = Set<AnyCancellable>()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let view = OverlayView(model: model, settings: settings) { [weak self] rects in
-            self?.window?.bubbleRects = rects
-        }
-        window = OverlayWindow(rootView: view)
+        window = OverlayWindow(rootView: OverlayView(model: model, settings: settings))
         window.onHoverChange = { [weak self] hovering in self?.model.isHovering = hovering }
+        window.onResize = { [weak self] size in
+            self?.settings.boxWidth = Double(size.width)
+            self?.settings.boxHeight = Double(size.height)
+        }
         window.onDragEnd = { [weak self] origin in self?.settings.origin = origin }
+        applySettings()
         placeInitially()
         window.orderFrontRegardless()
 
@@ -43,7 +45,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func applySettings() {
         window.resize(to: settings.windowSize)
-        window.editMode = settings.editMode
+        window.locked = settings.locked
+        window.minBoxSize = CGSize(width: Settings.minBoxWidth, height: settings.minBoxHeight)
     }
 
     // MARK: - キー監視
@@ -111,7 +114,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.removeAllItems()
 
         menu.addItem(item(settings.paused ? "表示を再開" : "一時停止", #selector(togglePause), key: "p"))
-        menu.addItem(item("位置を調整（ドラッグで移動）", #selector(toggleEditMode), key: "m", checked: settings.editMode))
+        menu.addItem(item("ボックスの枠を常に表示", #selector(toggleShowFrame), checked: settings.showFrame))
+        menu.addItem(item("位置をロック（クリックを透過）", #selector(toggleLocked), checked: settings.locked))
         menu.addItem(submenu("位置をリセット", OverlayPosition.allCases.map { pos in
             item(pos.title, #selector(resetPosition(_:)), represented: pos.rawValue)
         }))
@@ -151,8 +155,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if settings.paused { window.orderOut(nil) } else { window.orderFrontRegardless() }
     }
 
-    @objc private func toggleEditMode() {
-        settings.editMode.toggle()
+    @objc private func toggleShowFrame() { settings.showFrame.toggle() }
+
+    @objc private func toggleLocked() {
+        settings.locked.toggle()
+        model.push(settings.locked ? "位置をロックしました" : "ドラッグで移動できます", isCombo: true)
     }
 
     @objc private func resetPosition(_ sender: NSMenuItem) {

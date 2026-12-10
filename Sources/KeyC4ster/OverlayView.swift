@@ -1,57 +1,70 @@
 import SwiftUI
 
-/// ボックスの位置を集めてウインドウに伝える（ボックスの上だけマウスを受け付けるため）
-struct BubbleRectsKey: PreferenceKey {
-    static var defaultValue: [CGRect] = []
-    static func reduce(value: inout [CGRect], nextValue: () -> [CGRect]) { value += nextValue() }
-}
-
-extension View {
-    func reportBubbleRect() -> some View {
-        background(GeometryReader { geo in
-            Color.clear.preference(key: BubbleRectsKey.self, value: [geo.frame(in: .named("overlay"))])
-        })
-    }
-}
-
 struct OverlayView: View {
     @ObservedObject var model: OverlayModel
     @ObservedObject var settings: Settings
-    var onBubbleRectsChange: ([CGRect]) -> Void
+
+    private var showsHeld: Bool { settings.showHeldModifiers && !model.heldModifiers.isEmpty }
+    private var showsFrame: Bool { settings.showFrame || (model.isHovering && !settings.locked) }
 
     var body: some View {
+        // ボックスに収まる分だけ、新しいものを表示する
+        let rows = max(0, settings.visibleRows - (showsHeld ? 1 : 0))
+        let shown = Array(model.entries.suffix(rows))
+        let bubbleWidth = settings.boxWidth - Settings.boxPadding * 2
+
         VStack(alignment: settings.textAlign.horizontal, spacing: Settings.rowSpacing) {
             Spacer(minLength: 0)
-            if settings.editMode && model.entries.isEmpty {
-                KeyBubble(text: "ドラッグして移動", settings: settings, emphasized: true)
-                    .reportBubbleRect()
-            }
-            ForEach(model.entries) { entry in
-                KeyBubble(text: entry.text, settings: settings, emphasized: entry.isCombo)
-                    .reportBubbleRect()
+            ForEach(shown) { entry in
+                KeyBubble(text: entry.text, settings: settings, emphasized: entry.isCombo, width: bubbleWidth)
                     .transition(.asymmetric(
                         insertion: .scale(scale: 0.9).combined(with: .opacity),
                         removal: .opacity))
             }
-            if settings.showHeldModifiers && !model.heldModifiers.isEmpty {
-                KeyBubble(text: model.heldModifiers, settings: settings, scale: 0.75,
-                          emphasized: false, fixedWidth: false)
+            if showsHeld {
+                KeyBubble(text: model.heldModifiers, settings: settings, scale: 0.75, emphasized: false, width: nil)
                     .opacity(0.8)
                     .transition(.opacity)
             }
         }
-        .frame(width: settings.boxWidth)
-        .padding(Settings.windowMargin)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay {
-            if settings.editMode {
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 5]))
-                    .foregroundStyle(Color.white.opacity(0.7))
+        .padding(Settings.boxPadding)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .clipped()
+        .background {
+            if showsFrame {
+                BoxFrame(empty: shown.isEmpty && !showsHeld)
+                    .transition(.opacity)
             }
         }
-        .coordinateSpace(name: "overlay")
-        .onPreferenceChange(BubbleRectsKey.self, perform: onBubbleRectsChange)
+        .animation(.easeOut(duration: 0.15), value: showsFrame)
+    }
+}
+
+/// マウスを乗せたときの枠とヒント
+private struct BoxFrame: View {
+    let empty: Bool
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(Color.black.opacity(0.12))
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(style: StrokeStyle(lineWidth: 2, dash: [8, 5]))
+                .foregroundStyle(Color.white.opacity(0.8))
+            if empty {
+                Text("ドラッグで移動・端をドラッグでサイズ変更")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.8), radius: 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(6)
+                .background(Circle().fill(Color.black.opacity(0.5)))
+                .padding(4)
+        }
     }
 }
 
@@ -60,7 +73,8 @@ struct KeyBubble: View {
     @ObservedObject var settings: Settings
     var scale: Double = 1
     var emphasized: Bool
-    var fixedWidth = true
+    /// nil なら文字の幅に合わせる
+    var width: Double?
 
     var body: some View {
         let size = settings.fontSize * scale
@@ -75,7 +89,7 @@ struct KeyBubble: View {
             .shadow(color: settings.textShadow ? .black.opacity(0.85) : .clear, radius: 2.5, y: 1)
             .padding(.horizontal, size * 0.6)
             .padding(.vertical, size * settings.heightScale)
-            .frame(width: fixedWidth ? settings.boxWidth : nil, alignment: settings.textAlign.alignment)
+            .frame(width: width.map { max($0, 1) }, alignment: settings.textAlign.alignment)
             .background(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .fill(settings.backgroundColor.color.opacity(settings.backgroundOpacity))
@@ -84,6 +98,5 @@ struct KeyBubble: View {
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
                     .strokeBorder(Color.white.opacity(hasBackground ? (emphasized ? 0.3 : 0.12) : 0), lineWidth: 1)
             )
-            .contentShape(Rectangle())
     }
 }

@@ -13,7 +13,7 @@ final class OverlayModel: ObservableObject {
     @Published private(set) var heldModifiers: String = ""
 
     /// マウスがボックスの上にある間は消さない（ドラッグできるように）
-    var isHovering = false {
+    @Published var isHovering = false {
         didSet {
             if !isHovering { touchAll() }
         }
