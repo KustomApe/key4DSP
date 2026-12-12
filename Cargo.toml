@@ -1,0 +1,28 @@
+[package]
+name = "keyc4ster"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "macOS menu bar keystroke visualizer"
+homepage = "https://github.com/KustomApe/keyc4ster"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "KeyC4ster"
+path = "src/main.rs"
+
+[dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-foundation = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
+panic = "abort"
