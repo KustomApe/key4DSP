@@ -22,10 +22,12 @@
 
 ## インストール（Homebrew）
 ```sh
-brew install --cask KustomApe/tap/keyc4ster
+brew tap kustomape/tap git@github.com:KustomApe/homebrew-tap.git
+brew trust kustomape/tap
+brew install --cask keyc4ster
 ```
+tap（`KustomApe/homebrew-tap`）は private なので、GitHub に SSH でアクセスできる必要があります。
 アップデートは `brew upgrade --cask keyc4ster`、削除は `brew uninstall --cask keyc4ster`（設定も消すなら `--zap`）。
-tap が信頼されていないと表示された場合は `brew trust --tap KustomApe/tap` を実行してください。
 
 必要なもの：macOS 13 以降（Apple silicon / Intel のユニバーサル版）
 
