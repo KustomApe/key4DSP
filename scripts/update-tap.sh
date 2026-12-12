@@ -13,7 +13,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 # 公開されたファイルそのもののチェックサムを使う
-gh release download "v$VERSION" --repo KustomApe/keyc4ster --pattern "$ASSET" --dir "$WORK"
+gh release download "v$VERSION" --repo KustomApe/key4DSP --pattern "$ASSET" --dir "$WORK"
 SHA256="$(shasum -a 256 "$WORK/$ASSET" | cut -d' ' -f1)"
 
 gh repo clone "$TAP_REPO" "$WORK/tap" -- --depth 1 --quiet

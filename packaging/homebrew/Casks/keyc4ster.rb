@@ -2,10 +2,10 @@ cask "keyc4ster" do
   version "__VERSION__"
   sha256 "__SHA256__"
 
-  url "https://github.com/KustomApe/keyc4ster/releases/download/v#{version}/KeyC4ster-#{version}-macos.zip"
+  url "https://github.com/KustomApe/key4DSP/releases/download/v#{version}/KeyC4ster-#{version}-macos.zip"
   name "KeyC4ster"
   desc "Menu bar keystroke visualizer for screen recordings and presentations"
-  homepage "https://github.com/KustomApe/keyc4ster"
+  homepage "https://github.com/KustomApe/key4DSP"
 
   livecheck do
     url :url
