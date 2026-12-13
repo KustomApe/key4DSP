@@ -6,6 +6,7 @@
     <key>CFBundleDisplayName</key><string>key4DSP</string>
     <key>CFBundleIdentifier</key><string>local.key4dsp.key4DSP</string>
     <key>CFBundleExecutable</key><string>key4DSP</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>__VERSION__</string>
     <key>CFBundleVersion</key><string>__VERSION__</string>

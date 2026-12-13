@@ -9,6 +9,7 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked                   # key formatting, the input history, settings and layout
 scripts/bundle.sh                     # build/key4DSP.app and dist/key4DSP-<version>-macos.zip, ad-hoc signed
 scripts/bundle.sh --universal         # the same for Apple silicon + Intel
+scripts/make-icon.sh                  # packaging/icon/AppIcon.svg → AppIcon.icns (needs rsvg-convert; commit the .icns)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the format, clippy and test steps on every pull request and on `master`.
