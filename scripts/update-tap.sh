@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 
 VERSION="${1:?usage: update-tap.sh <version>}"
 TAP_REPO="${TAP_REPO:-KustomApe/homebrew-tap}"
-ASSET="KeyC4ster-$VERSION-macos.zip"
+ASSET="key4DSP-$VERSION-macos.zip"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -19,15 +19,15 @@ SHA256="$(shasum -a 256 "$WORK/$ASSET" | cut -d' ' -f1)"
 gh repo clone "$TAP_REPO" "$WORK/tap" -- --depth 1 --quiet
 mkdir -p "$WORK/tap/Casks"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__SHA256__/$SHA256/" \
-    packaging/homebrew/Casks/keyc4ster.rb > "$WORK/tap/Casks/keyc4ster.rb"
+    packaging/homebrew/Casks/key4dsp.rb > "$WORK/tap/Casks/key4dsp.rb"
 
 cd "$WORK/tap"
 if git diff --quiet && git diff --cached --quiet && [[ -z "$(git status --porcelain)" ]]; then
     echo "cask is already up to date"
     exit 0
 fi
-git add Casks/keyc4ster.rb
+git add Casks/key4dsp.rb
 git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-    commit --quiet -m "keyc4ster $VERSION"
+    commit --quiet -m "key4dsp $VERSION"
 git push --quiet
-echo "✅ $TAP_REPO: keyc4ster $VERSION ($SHA256)"
+echo "✅ $TAP_REPO: key4dsp $VERSION ($SHA256)"

@@ -200,7 +200,7 @@ fn start_monitor() {
         monitor::request_permission();
     }
     if monitor::start(handle_key) {
-        push("KeyC4ster ⌨︎", true);
+        push("key4DSP ⌨︎", true);
     } else {
         push("入力監視の許可が必要です", true);
         // 許可されるまで定期的に再試行
@@ -218,7 +218,7 @@ fn retry_monitor() {
                 t.invalidate();
             }
         });
-        push("KeyC4ster ⌨︎", true);
+        push("key4DSP ⌨︎", true);
     }
 }
 
@@ -260,7 +260,7 @@ fn did_finish_launching(controller: &Controller) {
     if let Some(button) = status_item.button(mtm)
         && let Some(image) = NSImage::imageWithSystemSymbolName_accessibilityDescription(
             &NSString::from_str("keyboard"),
-            Some(&NSString::from_str("KeyC4ster")),
+            Some(&NSString::from_str("key4DSP")),
         )
     {
         image.setTemplate(true);
@@ -410,7 +410,7 @@ fn rebuild_menu(menu: &NSMenu, c: &Controller) {
         c,
     ));
     menu.addItem(&NSMenuItem::separatorItem(mtm));
-    menu.addItem(&menu_item("KeyC4ster を終了", Some(sel!(quit:)), "q", c));
+    menu.addItem(&menu_item("key4DSP を終了", Some(sel!(quit:)), "q", c));
 }
 
 fn sender_tag(sender: Option<&AnyObject>) -> usize {
@@ -549,7 +549,7 @@ define_class!(
         #[unsafe(method(testDisplay:))]
         fn test_display(&self, _sender: Option<&AnyObject>) {
             push("⌘⇧K", true);
-            push("Hello, KeyC4ster ↩", false);
+            push("Hello, key4DSP ↩", false);
         }
 
         #[unsafe(method(resetAppearance:))]

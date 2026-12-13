@@ -28,8 +28,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "keyc4ster"
-version = "0.1.0"
+name = "key4dsp"
+version = "0.2.0"
 dependencies = [
  "block2",
  "objc2",

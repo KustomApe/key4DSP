@@ -2,7 +2,7 @@
 
 use objc2::rc::Retained;
 use objc2::runtime::AnyObject;
-use objc2_foundation::{NSArray, NSNumber, NSString, NSUserDefaults};
+use objc2_foundation::{NSArray, NSBundle, NSNumber, NSString, NSUserDefaults};
 
 use crate::settings::{Choice, DisplayMode, FontWeight, Rgba, Settings, TextAlign};
 
@@ -39,8 +39,31 @@ fn choice<T: Choice>(d: &NSUserDefaults, key: &str) -> Option<T> {
     string(d, key).and_then(|s| T::from_key(&s))
 }
 
+/// 旧名（KeyC4ster）のときのバンドル ID。設定はこのドメインに保存されていた
+const LEGACY_DOMAIN: &str = "local.keyc4ster.KeyC4ster";
+
+/// 新しいバンドル ID の設定がまだなければ、旧名のときの設定をコピーする
+fn migrate_legacy_domain(d: &NSUserDefaults) {
+    let Some(current) = NSBundle::mainBundle().bundleIdentifier() else {
+        return;
+    };
+    if current.to_string() == LEGACY_DOMAIN {
+        return;
+    }
+    if d.persistentDomainForName(&current)
+        .is_some_and(|dict| dict.count() > 0)
+    {
+        return;
+    }
+    if let Some(old) = d.persistentDomainForName(&NSString::from_str(LEGACY_DOMAIN)) {
+        // SAFETY: persistentDomainForName が返した辞書をそのまま渡すので型は正しい
+        unsafe { d.setPersistentDomain_forName(&old, &current) };
+    }
+}
+
 pub fn load() -> Settings {
     let d = defaults();
+    migrate_legacy_domain(&d);
     let base = Settings::default();
     Settings {
         font_name: string(&d, "fontName").unwrap_or(base.font_name),

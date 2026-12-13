@@ -443,7 +443,7 @@ pub fn build(mtm: MainThreadMarker, target: &AnyObject) -> SettingsUi {
             false,
         )
     };
-    window.setTitle(&NSString::from_str("KeyC4ster 設定"));
+    window.setTitle(&NSString::from_str("key4DSP 設定"));
     unsafe { window.setReleasedWhenClosed(false) };
     window.setContentView(Some(&content));
     window.center();
