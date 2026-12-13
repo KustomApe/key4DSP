@@ -1,4 +1,4 @@
-//! KeyC4ster: 入力中のキーを画面上に表示する macOS メニューバー常駐アプリ
+//! key4DSP: 入力中のキーを画面上に表示する macOS メニューバー常駐アプリ
 
 mod app;
 mod defaults;
@@ -13,7 +13,7 @@ mod snapshot;
 
 fn main() {
     if std::env::args().any(|a| a == "--version" || a == "-V") {
-        println!("KeyC4ster {}", env!("CARGO_PKG_VERSION"));
+        println!("key4DSP {}", env!("CARGO_PKG_VERSION"));
         return;
     }
     app::run();

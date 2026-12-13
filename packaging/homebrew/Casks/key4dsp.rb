@@ -1,9 +1,9 @@
-cask "keyc4ster" do
+cask "key4dsp" do
   version "__VERSION__"
   sha256 "__SHA256__"
 
-  url "https://github.com/KustomApe/key4DSP/releases/download/v#{version}/KeyC4ster-#{version}-macos.zip"
-  name "KeyC4ster"
+  url "https://github.com/KustomApe/key4DSP/releases/download/v#{version}/key4DSP-#{version}-macos.zip"
+  name "key4DSP"
   desc "Menu bar keystroke visualizer for screen recordings and presentations"
   homepage "https://github.com/KustomApe/key4DSP"
 
@@ -14,23 +14,26 @@ cask "keyc4ster" do
 
   depends_on macos: :ventura
 
-  app "KeyC4ster.app"
+  app "key4DSP.app"
 
   # Developer ID で署名・公証していない（アドホック署名の）ため、検疫属性を外して起動できるようにする
   postflight_steps do
     run "/usr/bin/xattr",
-        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/KeyC4ster.app"],
-        writable_paths: ["KeyC4ster.app"],
+        args:           ["-dr", "com.apple.quarantine", "{{appdir}}/key4DSP.app"],
+        writable_paths: ["key4DSP.app"],
         writable_base:  :appdir
   end
 
-  uninstall quit: "local.keyc4ster.KeyC4ster"
+  uninstall quit: "local.key4dsp.key4DSP"
 
-  zap trash: "~/Library/Preferences/local.keyc4ster.KeyC4ster.plist"
+  zap trash: [
+    "~/Library/Preferences/local.key4dsp.key4DSP.plist",
+    "~/Library/Preferences/local.keyc4ster.KeyC4ster.plist",
+  ]
 
   caveats <<~EOS
     初回起動時に「入力監視」の許可が必要です:
-      システム設定 › プライバシーとセキュリティ › 入力監視 で KeyC4ster をオン
+      システム設定 › プライバシーとセキュリティ › 入力監視 で key4DSP をオン
     アップデート後に表示されなくなったら、一覧から一度削除して許可し直してください。
   EOS
 end

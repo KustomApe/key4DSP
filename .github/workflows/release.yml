@@ -31,8 +31,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
-            --title "KeyC4ster $VERSION" \
-            "dist/KeyC4ster-$VERSION-macos.zip" "dist/KeyC4ster-$VERSION-macos.zip.sha256"
+            --title "key4DSP $VERSION" \
+            "dist/key4DSP-$VERSION-macos.zip" "dist/key4DSP-$VERSION-macos.zip.sha256"
 
       - name: Update the Homebrew tap
         env:

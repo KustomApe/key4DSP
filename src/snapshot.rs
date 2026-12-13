@@ -1,4 +1,4 @@
-//! `KeyC4ster --snapshot <dir>`：画面収録の許可なしで見た目を確認するため、描画結果を PNG に書き出す
+//! `key4DSP --snapshot <dir>`：画面収録の許可なしで見た目を確認するため、描画結果を PNG に書き出す
 
 use std::time::{Duration, Instant};
 

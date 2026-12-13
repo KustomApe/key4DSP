@@ -1,4 +1,4 @@
-# KeyC4ster
+# key4DSP
 
 入力中のキーを画面上に表示する macOS メニューバー常駐アプリです（KeyCastr のようなキーキャスター）。
 画面収録・プレゼン・ライブコーディングで、押したキーやショートカットを見せるのに使えます。
@@ -24,34 +24,36 @@
 ```sh
 brew tap kustomape/tap git@github.com:KustomApe/homebrew-tap.git
 brew trust kustomape/tap
-brew install --cask keyc4ster
+brew install --cask key4dsp
 ```
 tap（`KustomApe/homebrew-tap`）は private なので、GitHub に SSH でアクセスできる必要があります。
-アップデートは `brew upgrade --cask keyc4ster`、削除は `brew uninstall --cask keyc4ster`（設定も消すなら `--zap`）。
+アップデートは `brew upgrade --cask key4dsp`、削除は `brew uninstall --cask key4dsp`（設定も消すなら `--zap`）。
+
+旧名 **KeyC4ster**（cask `keyc4ster`）から改名しました。`brew upgrade` で key4dsp に移行し、設定はそのまま引き継がれます。バンドル ID が変わったため、入力監視の許可だけはもう一度必要です。
 
 必要なもの：macOS 13 以降（Apple silicon / Intel のユニバーサル版）
 
 ## ソースからビルド
 Rust（1.88 以降）で書かれています。AppKit などの macOS API は [objc2](https://github.com/madsmtm/objc2) 経由で直接呼び出しています。
 ```sh
-./scripts/bundle.sh              # build/KeyC4ster.app と dist/*.zip を作成
+./scripts/bundle.sh              # build/key4DSP.app と dist/*.zip を作成
 ./scripts/bundle.sh --universal  # Apple silicon + Intel のユニバーサル版
-open build/KeyC4ster.app
+open build/key4DSP.app
 cargo test                       # キー表示・履歴・設定のロジックのテスト
 ```
-`build/KeyC4ster.app/Contents/MacOS/KeyC4ster --snapshot <dir>` で、オーバーレイの描画結果を PNG に書き出せます（画面収録の許可なしで見た目を確認する用）。
+`build/key4DSP.app/Contents/MacOS/key4DSP --snapshot <dir>` で、オーバーレイの描画結果を PNG に書き出せます（画面収録の許可なしで見た目を確認する用）。
 
 ## リリース
 1. `Cargo.toml` の `version` を上げてコミットし、`v<version>` タグを push する
 2. GitHub Actions（`.github/workflows/release.yml`）がユニバーサル版を ZIP にしてリリースに載せる
 3. リポジトリのシークレット `TAP_TOKEN`（`KustomApe/homebrew-tap` に書き込める token）があれば cask も自動で更新する。ない場合は手元で `./scripts/update-tap.sh <version>` を実行する
 
-cask の元は `packaging/homebrew/Casks/keyc4ster.rb` です（tap 側ではなくこちらを編集）。
+cask の元は `packaging/homebrew/Casks/key4dsp.rb` です（tap 側ではなくこちらを編集）。
 Developer ID の署名・公証はしていない（アドホック署名）ため、cask のインストール後処理で検疫属性を外しています。
 
 ## 権限
 初回起動時に **入力監視** の許可を求められます。
-「システム設定 › プライバシーとセキュリティ › 入力監視」で KeyC4ster をオンにしてください。
+「システム設定 › プライバシーとセキュリティ › 入力監視」で key4DSP をオンにしてください。
 許可すると自動で監視が始まります（始まらない場合はアプリを再起動）。
 
 ※ アドホック署名のため、再ビルドやアップデートで許可が外れることがあります。その場合は一覧から一度削除して、もう一度許可してください。

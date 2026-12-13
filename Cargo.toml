@@ -1,6 +1,6 @@
 [package]
-name = "keyc4ster"
-version = "0.1.0"
+name = "key4dsp"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 description = "macOS menu bar keystroke visualizer"
@@ -9,7 +9,7 @@ license = "MIT"
 publish = false
 
 [[bin]]
-name = "KeyC4ster"
+name = "key4DSP"
 path = "src/main.rs"
 
 [dependencies]
