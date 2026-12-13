@@ -10,6 +10,10 @@
     </p>
 </div>
 
+<p align="center">
+    <img src="./docs/images/overlay.png" alt="key4DSP のオーバーレイ: 入力した文字とショートカットをボックスに表示" width="720">
+</p>
+
 ## できること
 
 - **キー入力の表示**: 通常の入力は 1 つのボックスにまとめて表示 (`hello␣world↩`)。長い入力は先頭を省略して最新の入力を表示。
