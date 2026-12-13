@@ -1,4 +1,5 @@
 <div align="center">
+    <img src="./packaging/icon/icon.png" alt="key4DSP icon" width="112" height="112">
     <h1>key4DSP</h1>
     <p><strong>入力中のキーを画面に表示する macOS 向けのキーキャスター。Rust 製。</strong></p>
     <p>
