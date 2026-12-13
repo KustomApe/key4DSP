@@ -20,7 +20,7 @@ Run the bundled app (`open build/key4DSP.app`) when you test key monitoring: mac
 
 | Option | What it does |
 | --- | --- |
-| `--snapshot <dir>` | Draws the overlay with sample input and writes `overlay.png`, `overlay-long-left.png`, `overlay-hover.png` and `overlay-transparent.png` to `<dir>`, without the Input Monitoring permission |
+| `--snapshot <dir>` | Draws the overlay with sample input and writes `overlay.png`, `overlay-long-left.png`, `overlay-hover.png` and `overlay-transparent.png` to `<dir>`, without the Input Monitoring permission. The README screenshot `docs/images/overlay.png` comes from here |
 | `--settings` | Opens the settings window at launch |
 
 ## Architecture
